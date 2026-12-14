@@ -11,8 +11,9 @@ export async function requireUser() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
-  const { data: profile } = await supabase.from("profiles").select("id, full_name, role").eq("id", data.user.id).single();
-  if (!profile) redirect("/login?error=sin-perfil");
+  const { data: profile, error } = await supabase.from("profiles").select("id, full_name, role").eq("id", data.user.id).maybeSingle();
+  if (error) console.error("No se pudo leer el perfil", error);
+  if (!profile) redirect(error ? "/login?error=permisos" : "/login?error=sin-perfil");
   return { supabase, user: data.user, profile: profile as { id: string; full_name: string; role: "admin" | "equipo" } };
 }
 

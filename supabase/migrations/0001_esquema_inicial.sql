@@ -205,3 +205,9 @@ create policy "profiles_update_admin" on public.profiles for update to authentic
 alter table public.audit_log enable row level security;
 create policy "audit_select" on public.audit_log for select to authenticated using (public.is_member());
 create policy "audit_insert" on public.audit_log for insert to authenticated with check (public.is_member() and user_id = auth.uid());
+
+-- Permisos explícitos (ver también 0002)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_member(), public.is_admin() to authenticated;
