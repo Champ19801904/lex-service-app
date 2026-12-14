@@ -178,11 +178,19 @@ create table public.audit_log (
 );
 
 -- Seguridad: solo usuarios con perfil (el equipo) ven y editan; solo admin borra.
+alter table public.clients enable row level security;
+alter table public.client_bags enable row level security;
+alter table public.cases enable row level security;
+alter table public.imports enable row level security;
+alter table public.proformas enable row level security;
+alter table public.proforma_lines enable row level security;
+alter table public.time_entries enable row level security;
+alter table public.manual_items enable row level security;
+
 do $$
 declare t text;
 begin
   foreach t in array array['clients','client_bags','cases','imports','proformas','proforma_lines','time_entries','manual_items'] loop
-    execute format('alter table public.%I enable row level security', t);
     execute format('create policy "%1$s_select" on public.%1$I for select to authenticated using (public.is_member())', t);
     execute format('create policy "%1$s_insert" on public.%1$I for insert to authenticated with check (public.is_member())', t);
     execute format('create policy "%1$s_update" on public.%1$I for update to authenticated using (public.is_member()) with check (public.is_member())', t);
