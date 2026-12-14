@@ -1,4 +1,6 @@
 import { LoginForm } from "./form";
+import { HashSession } from "./hash-session";
+import { ResetForm } from "./reset-form";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
@@ -11,7 +13,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
         {error === "sin-perfil" && <p className="text-sm text-red-800">Tu usuario no tiene acceso. Pide al administrador que te invite.</p>}
         {error === "enlace" && <p className="text-sm text-red-800">El enlace ya no es válido. Pide uno nuevo al administrador.</p>}
+        <HashSession />
         <LoginForm />
+        <ResetForm />
       </div>
     </main>
   );

@@ -18,3 +18,15 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export async function requestPasswordReset(_: unknown, formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Escribe tu correo." };
+  const supabase = await createClient();
+  const { headers } = await import("next/headers");
+  const h = await headers();
+  const origin = h.get("origin") ?? `https://${h.get("host")}`;
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/confirm` });
+  // Misma respuesta exista o no el correo, para no revelar quién tiene cuenta.
+  return { ok: "Si el correo tiene acceso, te llegará un enlace para definir una nueva contraseña." };
+}
