@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  experimental: {
+    serverActions: { bodySizeLimit: "10mb" }, // los reportes de Excel se suben por Server Action
+  },
   turbopack: {
     rules: {
       "*.css": {

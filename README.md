@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lex Service App
 
-## Getting Started
+App interna para administrar la facturación y los cargos a clientes a partir del reporte mensual de horas (Excel exportado de WorkflowMax).
 
-First, run the development server:
+Usuarios: el administrador y el equipo. Los clientes no tienen acceso.
+
+## Qué hace
+
+- **Subir reportes**: lee el Excel del mes, muestra una vista previa y omite los registros que ya estaban cargados. Las columnas Grupo y Submitted se ignoran; se cobran todos los registros.
+- **Tiempo sin redondeo**: horas = horas + minutos ÷ 60 (1:33 = 1.55 h).
+- **Clientes y subfichas de casos**: cada caso del Excel se asigna a su cliente final (por ejemplo, los casos de Avianca que llegan como "Godoy Córdoba") y a una modalidad:
+  - por hora,
+  - bolsa mensual del caso (fee fijo, no acumulable, excedente a la misma tarifa),
+  - bolsa compartida del cliente (suma varios casos).
+- **Moneda (GTQ o USD) e IVA 12%** se definen en la ficha del cliente.
+- **Proformas**: borrador → enviada → aprobada con OC → facturada en el ERP (se guarda el número de factura). Exportables a PDF (imprimir) y Excel.
+- **Gastos, cargos y servicios manuales** que no vienen en el Excel.
+- **Ajustes** de tiempo o "no cobrable", siempre con motivo; todo queda en una bitácora.
+- **Reportes** por cliente, caso, abogado o mes, y montos por estado de proforma, exportables a Excel.
+
+## Tecnología
+
+Next.js 16 (App Router), Supabase (Postgres, login y seguridad por filas) y Vercel.
+
+## Puesta en marcha
+
+1. Crear un proyecto en [Supabase](https://supabase.com).
+2. En **SQL Editor**, ejecutar `supabase/migrations/0001_esquema_inicial.sql`.
+3. En **Authentication → Sign In / Providers**, desactivar "Allow new users to sign up".
+4. En **Authentication → URL Configuration**, poner la URL de la app en *Site URL*.
+5. En **Authentication → Emails → Invite user**, cambiar el enlace por
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
+   (y en *Reset password*: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`).
+6. Invitar a los usuarios desde **Authentication → Users → Invite user**. **El primero que se invite queda como administrador**; los demás, como equipo.
+7. En [Vercel](https://vercel.com), importar este repositorio y agregar las variables de `.env.example`:
+   - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase → Project Settings → API).
+   - Opcional: `NEXT_PUBLIC_FIRM_NAME` y `NEXT_PUBLIC_FIRM_DETAILS` para el encabezado de las proformas.
+
+## Desarrollo
 
 ```bash
+cp .env.example .env.local   # y llenar los valores
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test                     # pruebas de lectura del Excel y de cálculo de cobros
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
