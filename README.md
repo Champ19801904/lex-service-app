@@ -28,9 +28,7 @@ Next.js 16 (App Router), Supabase (Postgres, login y seguridad por filas) y Verc
 2. En **SQL Editor**, ejecutar `supabase/migrations/0001_esquema_inicial.sql`.
 3. En **Authentication → Sign In / Providers**, desactivar "Allow new users to sign up".
 4. En **Authentication → URL Configuration**, poner la URL de la app en *Site URL*.
-5. En **Authentication → Emails → Invite user**, cambiar el enlace por
-   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
-   (y en *Reset password*: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`).
+5. No hace falta cambiar las plantillas de correo: la app acepta los enlaces por defecto de Supabase (invitación y recuperación) y al abrirlos pide definir la contraseña.
 6. Invitar a los usuarios desde **Authentication → Users → Invite user**. **El primero que se invite queda como administrador**; los demás, como equipo.
 7. En [Vercel](https://vercel.com), importar este repositorio y agregar las variables de `.env.example`:
    - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase → Project Settings → API).
